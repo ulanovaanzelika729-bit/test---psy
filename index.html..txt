@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Психологічне обстеження</title>
+    <style>
+        :root { --primary: #2c3e50; --accent: #27ae60; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: var(--bg); color: #333; line-height: 1.6; padding: 10px; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 25px rgba(0,0,0,0.1); }
+        .header { border-bottom: 3px solid var(--accent); margin-bottom: 20px; text-align: center; padding-bottom: 10px; }
+        h1 { color: var(--primary); font-size: 22px; margin-bottom: 5px; }
+        .instructions { font-size: 13px; color: #666; font-style: italic; }
+        .unit-box { background: #f9f9f9; padding: 20px; border-radius: 10px; border: 1px solid #e0e0e0; margin-bottom: 25px; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; color: var(--primary); }
+        input[type="text"] { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; box-sizing: border-box; }
+        .question-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 5px; border-bottom: 1px solid #eee; }
+        .question-text { flex: 1; padding-right: 15px; font-size: 15px; }
+        .score-select { padding: 8px; border: 2px solid var(--accent); border-radius: 6px; font-weight: bold; width: 70px; cursor: pointer; }
+        .footer-btn { position: sticky; bottom: 10px; background: rgba(255,255,255,0.9); padding: 15px 0; text-align: center; border-radius: 10px; }
+        button { width: 100%; max-width: 350px; padding: 15px; background-color: var(--accent); color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3); transition: 0.3s; }
+        button:hover { background-color: #219150; transform: translateY(-2px); }
+        @media (max-width: 600px) { .question-row { flex-direction: column; align-items: flex-start; } .score-select { margin-top: 8px; width: 100%; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Психологічне обстеження підрозділу</h1>
+        <p class="instructions">Оцініть твердження від 0 (зовсім ні) до 10 (абсолютно так).</p>
+    </div>
+
+    <form action="https://formspree.io/f/mjglpqjq" method="POST">
+        <div class="unit-box">
+            <div class="input-group">
+                <label for="unit">Назва підрозділу:</label>
+                <input type="text" id="unit" name="Підрозділ" placeholder="Введіть назву" required>
+            </div>
+            <div class="input-group">
+                <label for="fullname">ПІБ:</label>
+                <input type="text" id="fullname" name="ПІБ" placeholder="Ваше прізвище та ім'я" required>
+            </div>
+        </div>
+
+        <div id="questions-list"></div>
+
+        <div class="footer-btn">
+            <button type="submit">Надіслати керівнику</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const questions = [
+        "Буває, що я серджусь.", "Зазвичай вранці я просинаюсь свіжим і відпочившим.", "Зараз я такий же працездатний, як і завжди.",
+        "Доля несправедлива до мене.", "Запори в мене бувають дуже рідко.", "Іноді мені дуже хотілося залишити свій будинок.",
+        "Іноді у мене бувають напади сміху чи плачу, з якими я ніяк не можу впоратися.", "Мені здається, що мене ніхто не розуміє.",
+        "Вважаю, що, якщо хтось заподіяв мені зло, я повинен відповісти тим же.", "Іноді мені в голову приходять такі погані думки, що краще про них нікому не розповідати.",
+        "Мені буває важко зосередитися на будь-якому завданні чи роботі.", "У мене бувають дуже дивні і незвичайні переживання.",
+        "У мене були відсутні неприємності через мою поведінку.", "У дитинстві я колись здійснював дрібні крадіжки.",
+        "Іноді в мене з’являється бажання ламати або трощити все навколо.", "Бувало, що я цілими днями або навіть тижнями нічого не міг робити, тому що ніяк не міг змусити себе взятися за роботу.",
+        "Сон у мене переривчастий і неспокійний.", "Моя родина з несхваленням ставиться до тієї роботи, що я вибрав.",
+        "Бували випадки, що я не стримував своїх обіцянок.", "Голова в мене болить часто.",
+        "Раз у тиждень чи частіше я без усякої причини раптово відчуваю жар у всьому тілі.", "Було б добре, якби майже всі закони скасували.",
+        "Стан мого здоров’я майже такий, як у більшості моїх знайомих (не гірший).", "Зустрічаючи на вулиці своїх знайомих чи шкільних друзів, з якими я давно не бачився, волію проходити повз, якщо вони зі мною не заговорюють першими.",
+        "Більшості людей, що мене знають, я подобаюсь.", "Я людина товариська.", "Іноді я так наполягаю на своєму, що люди втрачають терпіння.",
+        "Більшість часу настрій у мене подавлений.", "Зараз мені важко сподіватися на те, що я чогось досягну в житті.",
+        "У мене мало впевненості в собі.", "Іноді я кажу неправду.", "Звичайно, я вважаю, що життя – дорога річ.",
+        "Я вважаю, що більшість людей здатні збрехати, щоб просунутися по службі.", "Я охоче беру участь у зборах та інших суспільних заходах.",
+        "Я сварюся з членами моєї родини дуже рідко."
+    ];
+
+    const list = document.getElementById('questions-list');
+    questions.forEach((q, i) => {
+        const row = document.createElement('div');
+        row.className = 'question-row';
+        let options = '<option value="" disabled selected>-</option>';
+        for(let v=0; v<=10; v++) options += `<option value="${v}">${v}</option>`;
+        row.innerHTML = `<div class="question-text"><strong>${i+1}.</strong> ${q}</div><select name="Питання_${i+1}" class="score-select" required>${options}</select>`;
+        list.appendChild(row);
+    });
+</script>
+</body>
+</html>
